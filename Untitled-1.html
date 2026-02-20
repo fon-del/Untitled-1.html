@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Игра в города</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f1f3;
+            color: #e5e7eb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .game {
+            background: #111111;
+            padding: 20px;
+            border-radius: 10px;
+            width: 420px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .turn {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: none;
+            outline: none;
+        }
+
+        .info {
+            margin-top: 10px;
+            min-height: 20px;
+            color: #93c5fd;
+        }
+
+        ul {
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game">
+    <h1>Игра в города</h1>
+    <div class="turn" id="turn">Твой ход</div>
+    <input type="text" id="cityInput" placeholder="Введи город и нажми Enter">
+    <div class="info" id="info"></div>
+    <ul id="cityList"></ul>
+</div>
+
+<script>
+    const input = document.getElementById("cityInput");
+    const info = document.getElementById("info");
+    const cityList = document.getElementById("cityList");
+    const turnText = document.getElementById("turn");
+
+    const usedCities = new Set();
+    let lastLetter = null;
+    let gameOver = false;
+
+
+    const botCities = [
+        "алматы", "астана", "арал", "актау", "атырау",
+        "москва", "минск", "мурманск", "мехико",
+        "рим", "париж", "берлин", "мадрид",
+        "киев", "казань", "кострома", "краснодар",
+        "новосибирск", "нью-йорк", "лондон", "токио",
+        "стамбул", "самара", "сочи", "сеул"
+    ];
+
+    function getLastValidLetter(city) {
+        const ignored = ["ь", "ъ", "ы"];
+        let letter = city[city.length - 1];
+        if (ignored.includes(letter)) {
+            letter = city[city.length - 2];
+        }
+        return letter;
+    }
+
+    function addCity(author, city) {
+        const li = document.createElement("li");
+        li.textContent = `${author}: ${city}`;
+        cityList.appendChild(li);
+    }
+
+    function botMove() {
+        turnText.textContent = "Ход робота";
+
+        const possible = botCities.filter(city => {
+            if (usedCities.has(city)) return false;
+            if (!lastLetter) return true;
+            return city[0] === lastLetter;
+        });
+
+        if (possible.length === 0) {
+            info.textContent = " Робот не знает городов. Ты победил!";
+            gameOver = true;
+            return;
+        }
+
+        const city = possible[Math.floor(Math.random() * possible.length)];
+
+        setTimeout(() => {
+            usedCities.add(city);
+            lastLetter = getLastValidLetter(city);
+            addCity("Робот", city);
+            info.textContent = `Следующая буква: ${lastLetter.toUpperCase()}`;
+            turnText.textContent = "Твой ход";
+        }, 800);
+    }
+
+    input.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" || gameOver) return;
+
+        const cityRaw = input.value.trim();
+        const city = cityRaw.toLowerCase();
+
+        if (city === "") {
+            info.textContent = "Введите название города";
+            return;
+        }
+
+        if (usedCities.has(city)) {
+            info.textContent = "Этот город уже был";
+            return;
+        }
+
+        if (lastLetter && city[0] !== lastLetter) {
+            info.textContent = `Город должен начинаться на "${lastLetter.toUpperCase()}"`;
+            return;
+        }
+
+        usedCities.add(city);
+        lastLetter = getLastValidLetter(city);
+        addCity("Ты", cityRaw);
+        info.textContent = `Следующая буква: ${lastLetter.toUpperCase()}`;
+        input.value = "";
+
+        botMove();
+    });
+</script>
+
+</body>
+</html>

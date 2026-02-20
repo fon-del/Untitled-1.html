@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Калькулятор продуктов</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    padding: 20px;
+}
+h1 {
+    text-align: center;
+}
+.container {
+    max-width: 600px;
+    margin: auto;
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+}
+input {
+    padding: 6px;
+    margin-right: 5px;
+}
+button {
+    padding: 6px 10px;
+    cursor: pointer;
+}
+ul {
+    list-style: none;
+    padding: 0;
+}
+li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+.total {
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 15px;
+}
+.actions button {
+    margin-left: 5px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>Калькулятор продуктов</h1>
+
+<input id="name" placeholder="Продукт">
+<input id="price" type="number" placeholder="Цена">
+<input id="qty" type="number" placeholder="Кол-во" value="1">
+<button onclick="addProduct()">Добавить</button>
+
+<ul id="list"></ul>
+
+<div class="total">
+Общая сумма: <span id="total">0</span> ₸
+</div>
+</div>
+
+<script>
+let total = 0;
+
+function addProduct() {
+    const name = document.getElementById('name').value;
+    const price = Number(document.getElementById('price').value);
+    const qty = Number(document.getElementById('qty').value);
+
+    if (!name || price <= 0 || qty <= 0) return;
+
+    const li = document.createElement('li');
+
+    const text = document.createElement('span');
+    text.textContent = `${name} — ${price} ₸ × ${qty}`;
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+
+    const editBtn = document.createElement('button');
+    editBtn.textContent = 'Редактировать';
+
+    const delBtn = document.createElement('button');
+    delBtn.textContent = 'Удалить';
+
+    let sum = price * qty;
+    total += sum;
+    updateTotal();
+
+    editBtn.onclick = function () {
+        const newPrice = Number(prompt('Новая цена:', price));
+        const newQty = Number(prompt('Новое количество:', qty));
+
+        if (newPrice > 0 && newQty > 0) {
+            total -= sum;
+            sum = newPrice * newQty;
+            total += sum;
+            text.textContent = `${name} — ${newPrice} ₸ × ${newQty}`;
+            updateTotal();
+        }
+    };
+
+    delBtn.onclick = function () {
+        total -= sum;
+        li.remove();
+        updateTotal();
+    };
+
+    actions.append(editBtn, delBtn);
+    li.append(text, actions);
+    document.getElementById('list').append(li);
+
+    document.getElementById('name').value = '';
+    document.getElementById('price').value = '';
+}
+
+function updateTotal() {
+    document.getElementById('total').textContent = total;
+}
+</script>
+
+</body>
+</html>
